@@ -17,8 +17,11 @@ sealed interface QuoteAttempt {
 class RequestFirmOffer(
     private val repository: OfferRepository,
 ) {
-    suspend fun submit(line: QuoteLine, answers: QuoteAnswers): QuoteAttempt {
+    suspend fun submit(line: QuoteLine, answers: QuoteAnswers, currency: String = "COP"): QuoteAttempt {
         val risk = riskOf(line, answers) ?: return QuoteAttempt.Gap(missing)
+        if (risk is LifeRisk) {
+            SumInsuredBand.refusal(risk.sumInsured, currency)?.let { return QuoteAttempt.Refused(it) }
+        }
         return try {
             QuoteAttempt.Answer(repository.quote(line.ramo, risk))
         } catch (explained: QuoteExplained) {
@@ -44,8 +47,9 @@ class RequestFirmOffer(
         }
         QuoteLine.Climate -> {
             val event = text(answers.event, QuoteInput.Event) ?: return null
+            val reference = text(answers.reference, QuoteInput.Reference) ?: return null
             val threshold = positive(answers.threshold, QuoteInput.Threshold) ?: return null
-            ClimateRisk(event, answers.reference.trim(), threshold)
+            ClimateRisk(event, reference, threshold)
         }
         QuoteLine.Mortgage -> {
             val value = positive(answers.creditValue, QuoteInput.CreditValue) ?: return null

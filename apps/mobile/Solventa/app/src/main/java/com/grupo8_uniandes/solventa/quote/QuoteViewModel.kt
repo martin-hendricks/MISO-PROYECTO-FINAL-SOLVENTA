@@ -46,6 +46,7 @@ data class QuoteUiState(
 class QuoteViewModel(
     private val request: RequestFirmOffer,
     contextId: String = "",
+    private val currency: () -> String = { "COP" },
 ) : ViewModel() {
     private val _state = MutableStateFlow(QuoteUiState(contextId = contextId))
     val state: StateFlow<QuoteUiState> = _state.asStateFlow()
@@ -124,7 +125,7 @@ class QuoteViewModel(
             city = current.city,
         )
         _state.update { it.copy(pending = true, failed = false, gap = null, explanation = null, readyId = null) }
-        when (val attempt = request.submit(current.line, answers)) {
+        when (val attempt = request.submit(current.line, answers, currency())) {
             is QuoteAttempt.Gap -> _state.update {
                 it.copy(gap = attempt.field, pending = false, failed = false, explanation = null, readyId = null)
             }

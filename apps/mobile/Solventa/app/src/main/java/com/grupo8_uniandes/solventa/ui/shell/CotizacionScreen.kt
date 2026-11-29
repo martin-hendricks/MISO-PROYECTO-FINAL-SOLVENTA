@@ -132,6 +132,7 @@ fun CotizacionScreen(
             state.line.fields().forEach { field ->
                 val numeric = field != QuoteInput.Destination &&
                     field != QuoteInput.Event &&
+                    field != QuoteInput.Reference &&
                     field != QuoteInput.City
                 val money = field.isMoney()
                 val raw = state.textOf(field)
@@ -477,6 +478,7 @@ private fun QuoteInput.label(currency: String): String = when (this) {
     QuoteInput.SumInsured -> stringResource(R.string.field_sum_insured, currency)
     QuoteInput.AgeYears -> stringResource(R.string.field_age_years)
     QuoteInput.Event -> stringResource(R.string.field_event)
+    QuoteInput.Reference -> stringResource(R.string.field_reference)
     QuoteInput.Threshold -> stringResource(R.string.field_threshold)
     QuoteInput.Installment -> stringResource(R.string.field_installment, currency)
     QuoteInput.Term -> stringResource(R.string.field_term)
@@ -485,7 +487,7 @@ private fun QuoteInput.label(currency: String): String = when (this) {
     QuoteInput.Displacement -> stringResource(R.string.field_displacement)
     QuoteInput.ModelYear -> stringResource(R.string.field_model_year)
     QuoteInput.City -> stringResource(R.string.field_city)
-    QuoteInput.Reference, QuoteInput.Value, QuoteInput.Brand, QuoteInput.Model, QuoteInput.Age ->
+    QuoteInput.Value, QuoteInput.Brand, QuoteInput.Model, QuoteInput.Age ->
         stringResource(R.string.field_required)
 }
 
@@ -528,7 +530,7 @@ private fun QuoteLine.fields(): List<QuoteInput> = when (this) {
     QuoteLine.Soat -> listOf(QuoteInput.Displacement, QuoteInput.ModelYear, QuoteInput.City)
     QuoteLine.Device -> emptyList()
     QuoteLine.Life -> listOf(QuoteInput.SumInsured, QuoteInput.AgeYears)
-    QuoteLine.Climate -> listOf(QuoteInput.Event, QuoteInput.Threshold)
+    QuoteLine.Climate -> listOf(QuoteInput.Event, QuoteInput.Reference, QuoteInput.Threshold)
     QuoteLine.Mortgage -> listOf(QuoteInput.CreditValue, QuoteInput.CreditTerm)
     QuoteLine.Payments -> listOf(QuoteInput.Installment, QuoteInput.Term)
     QuoteLine.Travel -> listOf(QuoteInput.Destination, QuoteInput.Duration)

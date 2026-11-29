@@ -188,7 +188,11 @@ fun appModule(baseUrl: String = BuildConfig.BFF_BASE_URL) = module {
     factory { (originationActive: Boolean) ->
         ProfileViewModel(get { parametersOf(originationActive) }, get())
     }
-    viewModel { (contextId: String) -> QuoteViewModel(get(), contextId) }
+    viewModel { (contextId: String) ->
+        QuoteViewModel(get(), contextId) {
+            get<RegionRepository>().read().appliedRegion.currencyCode
+        }
+    }
     viewModel { (cotizacionId: String, region: Region) ->
         OfferViewModel(get(), cotizacionId, region)
     }
