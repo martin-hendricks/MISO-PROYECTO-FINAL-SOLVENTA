@@ -128,6 +128,20 @@ class AvisoSiniestroViewModelTest {
     }
 
     @Test
+    fun givenTheFormAlreadyLoaded_whenAPolicyIsIssued_thenReopeningOffersIt() = runBlocking {
+        val wallet = ScriptedWallet()
+        val viewModel = AvisoSiniestroViewModel(
+            OpenClaimNotice(QuietClaims(), MemoryClaimHold()) { "key-1" },
+            PoliciesInForce(wallet),
+            FixedLocator(null),
+        )
+        assertFalse(viewModel.state.value.policyOptions.any { it.numero == "POL-9" })
+        wallet.issued = PolicyEntry("POL-9", "Hogar", "hogar", "VIGENTE", "2027-11-26")
+        viewModel.reopen()
+        assertEquals("POL-9", viewModel.state.value.policyOptions.last().numero)
+    }
+
+    @Test
     fun givenSeveralPolicies_whenOpenedFromOne_thenThatPolicyStaysSelected() = runBlocking {
         val viewModel = AvisoSiniestroViewModel(
             OpenClaimNotice(QuietClaims(), MemoryClaimHold()) { "key-1" },
@@ -143,6 +157,7 @@ class AvisoSiniestroViewModelTest {
     private class ScriptedWallet(
         var fail: Boolean = false,
         private val onlyOne: Boolean = false,
+        var issued: PolicyEntry? = null,
     ) : IssuanceRepository {
         override suspend fun accept(cotizacionId: String): StandInAnswer<IssuedPolicy> = StandInAnswer.Failed
         override suspend fun rejected(): StandInAnswer<IssueRejection> = StandInAnswer.Failed
@@ -162,7 +177,7 @@ class AvisoSiniestroViewModelTest {
                         PolicyEntry("POL-6", "SOAT", "moto", "CANCELADA", "2027-06-01"),
                         PolicyEntry("POL-7", "Vida hipotecario", "saldo", "vigente", "2020-01-01"),
                         PolicyEntry("POL-8", "Vida hipotecario", "saldo", "VIGENTE", "2028-01-01"),
-                    )
+                    ).let { rows -> issued?.let { rows + it } ?: rows }
                 },
             )
         }

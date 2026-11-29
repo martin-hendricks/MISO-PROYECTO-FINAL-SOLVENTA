@@ -484,13 +484,13 @@ class SampleMappingTest {
     }
 
     @Test
-    fun givenClimateWithoutAReference_whenEncoded_thenReferenciaIsOmitted() {
+    fun givenClimateWithoutAReference_whenEncoded_thenReferenciaIsStillSent() {
         val blank = ClimateRisk("Retraso de vuelo", "  ", 4).toRequestElement().toString()
-        assertFalse(blank.contains("referencia"))
+        assertTrue(blank.contains("\"referencia\":\"\""))
         assertTrue(blank.contains("evento"))
         assertTrue(blank.contains("umbral"))
         val kept = ClimateRisk("lluvia", "BOG", 40).toRequestElement().toString()
-        assertTrue(kept.contains("referencia"))
+        assertTrue(kept.contains("\"referencia\":\"BOG\""))
     }
 
     @Test

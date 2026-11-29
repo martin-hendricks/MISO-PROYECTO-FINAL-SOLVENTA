@@ -79,8 +79,8 @@ class RequestFirmOfferTest {
             sent(request, repository, QuoteLine.Climate, QuoteAnswers(event = "lluvia", reference = "BOG", threshold = "40")),
         )
         assertEquals(
-            ClimateRisk("lluvia", "", 40),
-            sent(request, repository, QuoteLine.Climate, QuoteAnswers(event = "lluvia", threshold = "40")),
+            QuoteInput.Reference,
+            gap(request, QuoteLine.Climate, QuoteAnswers(event = "lluvia", threshold = "40")),
         )
         assertEquals(QuoteInput.Event, gap(request, QuoteLine.Climate, QuoteAnswers(reference = "BOG", threshold = "40")))
         assertEquals(QuoteInput.Threshold, gap(request, QuoteLine.Climate, QuoteAnswers(event = "lluvia", reference = "BOG", threshold = "0")))
@@ -98,6 +98,36 @@ class RequestFirmOfferTest {
         )
         assertEquals(QuoteInput.Installment, gap(request, QuoteLine.Payments, QuoteAnswers(term = "12")))
         assertEquals(QuoteInput.Term, gap(request, QuoteLine.Payments, QuoteAnswers(installment = "350000", term = "-1")))
+    }
+
+    @Test
+    fun givenALifeSumOf1200000_whenTheCurrencyIsCop_thenTheQuoteIsSent() {
+        val repository = RecordingOfferRepository()
+        val answers = QuoteAnswers(sumInsured = "1200000", ageYears = "34")
+
+        assertEquals(
+            LifeRisk(1200000, 34),
+            sent(RequestFirmOffer(repository), repository, QuoteLine.Life, answers, "COP"),
+        )
+        assertEquals(1, repository.quotes)
+    }
+
+    @Test
+    fun givenALifeSumOf1200000_whenTheCurrencyIsMxn_thenTheQuoteStaysLocal() {
+        val repository = RecordingOfferRepository()
+        val attempt = runBlocking {
+            RequestFirmOffer(repository).submit(
+                QuoteLine.Life,
+                QuoteAnswers(sumInsured = "1200000", ageYears = "34"),
+                "MXN",
+            )
+        }
+
+        assertEquals(
+            "La suma asegurada debe estar entre 4546 y 454545 MXN",
+            (attempt as QuoteAttempt.Refused).detail,
+        )
+        assertEquals(0, repository.quotes)
     }
 
     @Test
@@ -148,8 +178,9 @@ class RequestFirmOfferTest {
         repository: RecordingOfferRepository,
         line: QuoteLine,
         answers: QuoteAnswers,
+        currency: String = "COP",
     ): LineRisk? {
-        val attempt = runBlocking { request.submit(line, answers) }
+        val attempt = runBlocking { request.submit(line, answers, currency) }
         assertEquals(true, attempt is QuoteAttempt.Answer)
         return repository.lastRisk
     }

@@ -67,8 +67,18 @@ class AvisoSiniestroViewModel(
 
     fun reopen() {
         notice.reopen()
-        if (policiesLoaded) applyPending(clearPending = true)
-        publish()
+        val policies = policiesInForce
+        if (policies == null) {
+            if (policiesLoaded) applyPending(clearPending = true)
+            publish()
+            return
+        }
+        viewModelScope.launch {
+            policyOptions = policies()
+            policiesLoaded = true
+            applyPending(clearPending = true)
+            publish()
+        }
     }
 
     fun continueToEvidence(): Boolean {

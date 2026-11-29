@@ -158,7 +158,7 @@ internal fun LineRisk.toRequestElement(): JsonElement = when (this) {
     }
     is ClimateRisk -> buildJsonObject {
         put("evento", event)
-        if (reference.isNotBlank()) put("referencia", reference)
+        put("referencia", reference.trim())
         put("umbral", threshold)
     }
     is MortgageRisk -> buildJsonObject {

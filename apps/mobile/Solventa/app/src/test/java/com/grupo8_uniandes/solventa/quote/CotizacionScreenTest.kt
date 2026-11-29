@@ -170,10 +170,11 @@ class CotizacionScreenTest {
     fun givenClimate_whenShown_thenTextAndNumberFieldsAreVisible() {
         show(QuoteUiState(line = QuoteLine.Climate, gap = QuoteInput.Event))
         rule.onNodeWithTag("field_event").assertIsDisplayed()
+        rule.onNodeWithTag("field_reference").assertIsDisplayed()
         rule.onNodeWithTag("field_threshold").assertIsDisplayed()
         rule.onNodeWithText("Tipo de evento").assertIsDisplayed()
+        rule.onNodeWithText("Referencia").assertIsDisplayed()
         rule.onNodeWithText("Umbral (horas)").assertIsDisplayed()
-        rule.onAllNodesWithTag("field_reference").assertCountEquals(0)
     }
 
     @Test

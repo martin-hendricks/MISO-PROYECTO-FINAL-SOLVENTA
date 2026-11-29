@@ -5,6 +5,28 @@ Autoservicio en movilidad para el cliente asegurado: cotización embebida, aviso
 **Stack:** Android Kotlin + Jetpack Compose (Clean Architecture + MVVM + Repository)
 **Pruebas:** JUnit E2E (Compose UI Test), JUnit unitarias por capa, recursos por locale (i18n)
 
+## Cómo correr la app
+
+Desde `apps/mobile/Solventa`:
+
+```bash
+./gradlew :app:installRemote
+```
+
+`local.properties` no se versiona. Lleva `sdk.dir` y, si hacen falta, `maps.apiKey` y `bff.baseUrl`.
+
+- Un emulador usa `http://10.0.2.2:8007/v1`.
+- Un teléfono en la misma red usa la dirección LAN del computador, el puerto 8007 y el sufijo `/v1`.
+- Una dirección en blanco deja la app en el sustituto local.
+
+Pruebas unitarias, desde la misma carpeta:
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Las pruebas conectadas siguen en la sección de abajo.
+
 ## E2E local (instrumentadas)
 
 Desde este workspace:
